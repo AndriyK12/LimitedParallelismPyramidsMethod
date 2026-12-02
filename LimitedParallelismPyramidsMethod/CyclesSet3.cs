@@ -111,14 +111,6 @@ namespace LimitedParallelismPyramidsMethod
             {
                 if (!dict1.TryGetValue(key, out double value1) || !dict2.TryGetValue(key, out double value2) || value1 != value2)
                 {
-                    bool a;
-                    bool b;
-                    bool c;
-
-                    a = dict1.TryGetValue(key, out double value11);
-                    b = dict2.TryGetValue(key, out double value22);
-                    c = value11 == value22;
-
                     areEqual = false;
                     break;
                 }
@@ -258,18 +250,22 @@ namespace LimitedParallelismPyramidsMethod
                     int myStartK = threadRanges[threadId].startK;
                     int myEndK = threadRanges[threadId].endK;
 
-                    double[] localData = new double[globalInitialData.Length];
-                    Array.Copy(globalInitialData, localData, globalInitialData.Length);
-
                     double[] myFinalCol = new double[totalRows];
                     for (int c = 0; c < totalRows; c++) myFinalCol[c] = double.NaN;
                     localFinalCols[threadId] = myFinalCol;
 
-                    for (int k = myStartK; k <= myEndK; k++)
+                    if (myStartK > myEndK) return;
+
+                    int batchSize = myEndK - myStartK + 1;
+
+                    double[] localData = new double[globalInitialData.Length];
+                    Array.Copy(globalInitialData, localData, globalInitialData.Length);
+
+                    for (int k = myStartK; k <= myEndK; k += batchSize)
                     {
                         for (int j = 1; j <= n; j++)
                         {
-                            int maxI = Math.Min(m, (int)(-2.0 * j + k + n * 2.0));
+                            int maxI = Math.Min(m, -2 * j + k + 2 * n + batchSize - 1);
 
                             for (int i = k; i <= maxI; i++)
                             {
@@ -277,7 +273,8 @@ namespace LimitedParallelismPyramidsMethod
                                              localData[((i + 1) * rowStride) + j - 1] +
                                              localData[((i + 2) * rowStride) + j - 1];
 
-                                double r = 3.99; double x = (Math.Abs(val) % 0.8) + 0.1;
+                                double r = 3.99;
+                                double x = (Math.Abs(val) % 0.8) + 0.1;
                                 for (int step = 0; step < 500; step++) { x = r * x * (1.0 - x); }
                                 if (x > 2.0) val += x;
 
@@ -317,8 +314,8 @@ namespace LimitedParallelismPyramidsMethod
             Dictionary<(int, int), double> values,
             int n,
             int m,
-            int threadsAmount,
-            int coresAmount)
+            int coresAmount,
+            int threadsAmount)
         {
             int rowStride = n + 1;
             int totalRows = m + 3;
@@ -357,16 +354,16 @@ namespace LimitedParallelismPyramidsMethod
                     int myStartK = threadRanges[threadId].startK;
                     int myEndK = threadRanges[threadId].endK;
 
-                    int batchSize = m / threadsAmount;
+                    int batchSize = myEndK - myStartK + 1;
 
                     for (int j = 1; j <= n; j++)
                     {
                         for (int k = myStartK; k <= myEndK; k += batchSize)
                         {
-                            int currentBlockEndI = Math.Min(k + batchSize + 1, myEndK);
+                            int currentBlockEndI = Math.Min(k + batchSize + 1, m);
                             int pyramidMaxI = (int)(-2.0 * j + k + n * 2.0 + batchSize - 1);
 
-                            int maxI = Math.Min(m, Math.Min(currentBlockEndI, pyramidMaxI));
+                            int maxI = Math.Min(currentBlockEndI, pyramidMaxI);
 
                             for (int i = k; i <= maxI; i++)
                             {
@@ -374,7 +371,8 @@ namespace LimitedParallelismPyramidsMethod
                                              data[((i + 1) * rowStride) + j - 1] +
                                              data[((i + 2) * rowStride) + j - 1];
 
-                                double r = 3.99; double x = (Math.Abs(val) % 0.8) + 0.1;
+                                double r = 3.99;
+                                double x = (Math.Abs(val) % 0.8) + 0.1;
                                 for (int step = 0; step < 500; step++) { x = r * x * (1.0 - x); }
                                 if (x > 2.0) val += x;
 

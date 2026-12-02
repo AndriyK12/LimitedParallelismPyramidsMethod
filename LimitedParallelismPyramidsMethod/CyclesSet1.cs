@@ -243,8 +243,8 @@ namespace LimitedParallelismPyramidsMethod
             Dictionary<(int, int), double> values,
             int n,
             int m,
-            int threadsAmount,
-            int coresAmount)
+            int coresAmount,
+            int threadsAmount)
         {
             const int ROW_OFFSET = 1;
             const int COL_OFFSET = 3;
@@ -294,7 +294,7 @@ namespace LimitedParallelismPyramidsMethod
                     int myStartK = threadRanges[threadId].startK;
                     int myEndK = threadRanges[threadId].endK;
 
-                    int batchSize = n / threadsAmount;
+                    int batchSize = myEndK - myStartK + 1;
 
                     double[] localData = new double[globalInitialData.Length];
                     Array.Copy(globalInitialData, localData, globalInitialData.Length);
@@ -315,7 +315,7 @@ namespace LimitedParallelismPyramidsMethod
                             int prevPrevRowPtr = (i - 2 + ROW_OFFSET) * rowStride;
 
                             int maxJ = Math.Max(1, 3 * i - a + k);
-                            int minJ = Math.Min(n, (int)Math.Floor(-i / 2.0 + k + b + batchSize - 1));
+                            int minJ = Math.Min(n, (int)(-i / 2.0 + k + b + batchSize - 1));
 
                             for (int j = maxJ; j <= minJ; j++)
                             {
@@ -382,8 +382,8 @@ namespace LimitedParallelismPyramidsMethod
             Dictionary<(int, int), double> values,
             int n,
             int m,
-            int threadsAmount,
-            int coresAmount)
+            int coresAmount,
+            int threadsAmount)
         {
             const int ROW_OFFSET = 1;
             const int COL_OFFSET = 3;
@@ -433,7 +433,7 @@ namespace LimitedParallelismPyramidsMethod
 
                     int myStartK = threadRanges[threadId].startK;
                     int myEndK = threadRanges[threadId].endK;
-                    int batchSize = n / threadsAmount;
+                    int batchSize = myEndK - myStartK + 1;
                     double b = m / 2.0;
 
                     for (int i = 1; i <= m; i++)
@@ -444,9 +444,7 @@ namespace LimitedParallelismPyramidsMethod
 
                         for (int k = myStartK; k <= myEndK; k += batchSize)
                         {
-                            int currentBlockEndK = Math.Min(k + batchSize - 1, myEndK);
-
-                            int maxJ = Math.Min(n, (int)Math.Floor(-i / 2.0 + k + b + batchSize - 1));
+                            int maxJ = Math.Min(n, (int)(-i / 2.0 + k + b + batchSize - 1));
 
                             for (int j = k; j <= maxJ; j++)
                             {

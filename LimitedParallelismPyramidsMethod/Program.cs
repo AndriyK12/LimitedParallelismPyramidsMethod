@@ -33,7 +33,7 @@ namespace LimitedParallelismPyramidsMethod
             Console.WriteLine($"Прискорення обчислень для методу пірамід: {sequentialStopwatch.Elapsed / pyramidStopwatch.Elapsed}\n");
 
             Stopwatch modifiedPyramidStopwatch = Stopwatch.StartNew();
-            Dictionary<(int, int), double> modifiedPyramidResult = modifiedPyramidCalculation(values, n, m, threadsAmount, coresAmount);
+            Dictionary<(int, int), double> modifiedPyramidResult = modifiedPyramidCalculation(values, n, m, coresAmount, threadsAmount);
             modifiedPyramidStopwatch.Stop();
             Console.WriteLine($"Виконання модифікованого методу пірамід зайняло: {modifiedPyramidStopwatch.ElapsedMilliseconds} мс\n");
             Console.WriteLine($"Прискорення обчислень для модифікованого методу пірамід: {sequentialStopwatch.Elapsed / modifiedPyramidStopwatch.Elapsed}\n");
@@ -81,15 +81,13 @@ namespace LimitedParallelismPyramidsMethod
             string baseDir = "../../../resources";
             string filepath = Path.Combine(baseDir, "1", $"test{n}x{m}f.json");
 
-            threadsAmount = 8;
-
             //values = CyclesSet1.PrepareValues(n, m);
 
             //CyclesSet1.SaveDictionaryToFile(values, filepath);
 
             values = CyclesSet1.ReadDictionaryFromFile(filepath);
 
-            Console.WriteLine("Виконання циклів (28), (29), (30):");
+            Console.WriteLine("Виконання циклів (20), (21), (22):");
             CalculateCycles(values, n, m, threadsAmount, coresAmount, CyclesSet1.SequentialCalculation, CyclesSet1.PyramidMethod, CyclesSet1.ModifiedPyramidMethod, CyclesSet1.ResultsEqual);
             Console.WriteLine("--------------------------------------------------------------------------------------------------------------");
 
@@ -101,7 +99,7 @@ namespace LimitedParallelismPyramidsMethod
 
             values = CyclesSet2.ReadDictionaryFromFile(filepath);
 
-            Console.WriteLine("Виконання циклів (25), (26), (27):");
+            Console.WriteLine("Виконання циклів (17), (18), (19):");
             CalculateCycles(values, n, m, threadsAmount, coresAmount, CyclesSet2.SequentialCalculation, CyclesSet2.PyramidMethod, CyclesSet2.ModifiedPyramidMethod, CyclesSet2.ResultsEqual);
             Console.WriteLine("--------------------------------------------------------------------------------------------------------------");
 
@@ -115,7 +113,7 @@ namespace LimitedParallelismPyramidsMethod
 
             values = CyclesSet3.ReadDictionaryFromFile(filepath);
 
-            Console.WriteLine("Виконання циклів (31), (23)*, (32):");
+            Console.WriteLine("Виконання циклів (23), (24), (25):");
             CalculateCycles(values, n, m, threadsAmount, coresAmount, CyclesSet3.SequentialCalculation, CyclesSet3.PyramidMethod, CyclesSet3.ModifiedPyramidMethod, CyclesSet3.ResultsEqual);
             Console.WriteLine("--------------------------------------------------------------------------------------------------------------");
 

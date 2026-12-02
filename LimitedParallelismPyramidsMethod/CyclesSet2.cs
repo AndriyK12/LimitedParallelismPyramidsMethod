@@ -110,8 +110,6 @@ namespace LimitedParallelismPyramidsMethod
             }
             foreach (var key in finalIterations)
             {
-                dict2.TryGetValue(key, out double value212321312312);
-                var a = value212321312312;
                 if (!dict1.TryGetValue(key, out double value1) || !dict2.TryGetValue(key, out double value2) || value1 != value2)
                 {
                     areEqual = false;
@@ -169,7 +167,7 @@ namespace LimitedParallelismPyramidsMethod
             {
                 int i = kvp.Key.Item1;
                 int j = kvp.Key.Item2 + COL_OFFSET - 1;
-                if (i >= 0 && i <= totalRows && j >= 0 && j <= rowStride)
+                if (i >= 0 && i < totalRows && j >= 0 && j < rowStride)
                 {
                     data[(i * rowStride) + j] = kvp.Value;
                 }
@@ -254,7 +252,7 @@ namespace LimitedParallelismPyramidsMethod
                     int myStartK = threadRanges[threadId].startK;
                     int myEndK = threadRanges[threadId].endK;
 
-                    int batchSize = n / threadsAmount;
+                    int batchSize = myEndK - myStartK + 1;
 
                     double[] localData = new double[globalInitialData.Length];
                     Array.Copy(globalInitialData, localData, globalInitialData.Length);
@@ -270,7 +268,7 @@ namespace LimitedParallelismPyramidsMethod
                             int currRowPtr = i * rowStride;
                             int prevRowPtr = (i - 1) * rowStride;
 
-                            int startJ = Math.Max(1, k - (m - i));
+                            int startJ = Math.Max(1, k + i - m);
                             int endJ = Math.Min(k + batchSize - 1, myEndK);
 
                             for (int j = startJ; j <= endJ; j++)
@@ -297,14 +295,7 @@ namespace LimitedParallelismPyramidsMethod
                                 }
                             }
                         }
-                        if (k < n && (k + batchSize) > n)
-                        {
-                            k = n;
-                        }
-                        else
-                        {
-                            k += batchSize;
-                        }
+                        k += batchSize;
                     }
                 });
 
@@ -357,7 +348,7 @@ namespace LimitedParallelismPyramidsMethod
             {
                 int i = kvp.Key.Item1;
                 int j = kvp.Key.Item2 + COL_OFFSET - 1;
-                if (i >= 0 && i <= totalRows && j >= 0 && j <= rowStride)
+                if (i >= 0 && i < totalRows && j >= 0 && j < rowStride)
                 {
                     data[(i * rowStride) + j] = kvp.Value;
                 }
@@ -390,9 +381,7 @@ namespace LimitedParallelismPyramidsMethod
                     int myStartK = threadRanges[threadId].startK;
                     int myEndK = threadRanges[threadId].endK;
 
-                    int batchSize = n / threadsAmount;
-
-                    double b = m / 2.0;
+                    int batchSize = myEndK - myStartK + 1;
 
                     for (int i = 1; i <= m; i++)
                     {
@@ -403,7 +392,9 @@ namespace LimitedParallelismPyramidsMethod
                         {
                             int currentBlockEndJ = Math.Min(k + batchSize - 1, myEndK);
 
-                            for (int j = k; j <= currentBlockEndJ; j++)
+                            int currentBlockStartJ = Math.Max(Math.Max(1, k - 2), k + i - m);
+
+                            for (int j = currentBlockStartJ; j <= currentBlockEndJ; j++)
                             {
                                 int colIdx = j + COL_OFFSET - 1;
 
@@ -426,14 +417,7 @@ namespace LimitedParallelismPyramidsMethod
                                 }
                                 data[currRowPtr + colIdx] = val;
                             }
-                            if (k < n && (k + batchSize) > n)
-                            {
-                                k = n;
-                            }
-                            else
-                            {
-                                k += batchSize;
-                            }
+                            k += batchSize;
                         }
 
                         barrier.SignalAndWait();
