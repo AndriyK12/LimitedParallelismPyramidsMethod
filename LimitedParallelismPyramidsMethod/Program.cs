@@ -56,13 +56,13 @@ namespace LimitedParallelismPyramidsMethod
             ConsoleTable table = new ConsoleTable("Метод", "Час (мс)", "Прискорення обчислень");
             table.AddRow("Послідовне виконання", sequentialTime.ToString("F3"), "-");
             experimentNumber++;
-            finalTable.AddRow(experimentNumber, coresAmount, threadsAmount, "Послідовне виконання", sequentialTime.ToString("F3"), "-");
+            finalTable.AddRow(experimentNumber, coresAmount / 2, threadsAmount, "Послідовне виконання", sequentialTime.ToString("F3"), "-");
             table.AddRow("Пірамід", pyramidTime.ToString("F3"), pyramidSpeedup.ToString("F3"));
             experimentNumber++;
-            finalTable.AddRow(experimentNumber, coresAmount, threadsAmount, "Пірамід", pyramidTime.ToString("F3"), pyramidSpeedup.ToString("F3"));
+            finalTable.AddRow(experimentNumber, coresAmount / 2, threadsAmount, "Пірамід", pyramidTime.ToString("F3"), pyramidSpeedup.ToString("F3"));
             table.AddRow("Модифікація методу пірамід", modifiedPyramidTime.ToString("F3"), modifiedPyramidSpeedup.ToString("F3"));
             experimentNumber++;
-            finalTable.AddRow(experimentNumber, coresAmount, threadsAmount, "Модифікація методу пірамід", modifiedPyramidTime.ToString("F3"), modifiedPyramidSpeedup.ToString("F3"));
+            finalTable.AddRow(experimentNumber, coresAmount / 2, threadsAmount, "Модифікація методу пірамід", modifiedPyramidTime.ToString("F3"), modifiedPyramidSpeedup.ToString("F3"));
             Console.WriteLine(table);
         }
 
@@ -73,7 +73,7 @@ namespace LimitedParallelismPyramidsMethod
 
             Dictionary<(int, int), double> values = new Dictionary<(int, int), double>();
 
-            int coresAmount = 4;
+            int coresAmount = 8;
             int n = 100000;
             int m = 10;
             int threadsAmount = 8;
